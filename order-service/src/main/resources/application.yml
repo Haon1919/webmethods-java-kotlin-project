@@ -1,0 +1,63 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: order-service
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+# Integration service configuration (like webMethods server aliases)
+integration:
+  inventory-service:
+    url: ${INVENTORY_SERVICE_URL:http://localhost:8081}
+    timeout-seconds: ${ORDER_TIMEOUT_SECONDS:10}
+    retry-attempts: 3
+
+# Business rules configuration (like webMethods global variables)
+order:
+  max-items: ${ORDER_MAX_ITEMS:50}
+  allowed-statuses:
+    - PENDING
+    - CONFIRMED
+    - PROCESSING
+    - SHIPPED
+    - DELIVERED
+    - CANCELLED
+
+# Actuator endpoints (for health/monitoring)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging configuration
+logging:
+  level:
+    com.example.orderservice: DEBUG
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  application:
+    name: order-service
+
+logging:
+  level:
+    com.example.orderservice: INFO
